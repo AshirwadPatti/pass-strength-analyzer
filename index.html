@@ -1,0 +1,448 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ShieldCrypt // Advanced Password Strength Analyzer</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;500;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+    <div class="app-container">
+        <!-- Header -->
+        <header class="app-header">
+            <div class="brand">
+                <svg class="brand-logo" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                    <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/>
+                    <circle cx="12" cy="11" r="3"/>
+                    <path d="M12 14v4"/>
+                </svg>
+                <div class="brand-text">
+                    <h1>ShieldCrypt</h1>
+                    <p>Advanced Password Strength & Cryptography Analyzer</p>
+                </div>
+            </div>
+            <div class="header-badge">
+                <span class="pulse-indicator"></span> Secure Offline Sandbox
+            </div>
+        </header>
+
+        <!-- Main Dashboard Layout -->
+        <main class="dashboard-grid">
+            
+            <!-- Left Column: Input, Strength Meter & Checklist -->
+            <section class="dashboard-card analyzer-card">
+                <div class="card-header">
+                    <span class="card-icon">🔑</span>
+                    <h2>Strength Evaluator</h2>
+                </div>
+                
+                <div class="card-body">
+                    <!-- Password Input Group -->
+                    <div class="input-group">
+                        <label for="password-input">Enter Password</label>
+                        <div class="password-field-wrapper">
+                            <input type="password" id="password-input" placeholder="Type a password to analyze..." autocomplete="off">
+                            <button id="toggle-password" type="button" aria-label="Toggle password visibility">
+                                <svg id="eye-open" class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                    <path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/>
+                                    <circle cx="12" cy="12" r="3"/>
+                                </svg>
+                                <svg id="eye-closed" class="icon hidden" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                    <path d="M17.94 17.94A10.07 10.07 0 0 1 12 20c-7 0-11-8-11-8a18.45 18.45 0 0 1 5.06-5.94M9.9 4.24A9.12 9.12 0 0 1 12 4c7 0 11 8 11 8a18.5 18.5 0 0 1-2.16 3.19m-6.72-1.07a3 3 0 1 1-4.24-4.24"/>
+                                    <line x1="1" y1="1" x2="23" y2="23"/>
+                                </svg>
+                            </button>
+                        </div>
+                    </div>
+
+                    <!-- Strength Meter -->
+                    <div class="strength-meter-container">
+                        <div class="strength-label-row">
+                            <span id="strength-badge" class="badge empty">Empty</span>
+                            <span id="strength-score">0% Score</span>
+                        </div>
+                        <div class="progress-bar-bg">
+                            <div id="progress-bar" class="progress-bar-fill"></div>
+                        </div>
+                    </div>
+
+                    <!-- Entropy & Time To Crack Grid -->
+                    <div class="metrics-grid">
+                        <div class="metric-box">
+                            <span class="metric-label">Shannon Entropy</span>
+                            <span id="entropy-value" class="metric-value font-mono">0.0 bits</span>
+                            <span id="entropy-status" class="metric-desc">No entropy</span>
+                        </div>
+                        <div class="metric-box">
+                            <span class="metric-label">Estimated Crack Time</span>
+                            <span id="crack-time" class="metric-value">Instant</span>
+                            <span class="metric-desc">At 10B guesses/sec</span>
+                        </div>
+                    </div>
+
+                    <!-- Requirements Checklist -->
+                    <div class="checklist-section">
+                        <h3>Complexity Checklist</h3>
+                        <ul class="checklist" id="checklist">
+                            <li id="rule-length" class="check-item invalid">
+                                <span class="check-bullet"></span>
+                                <span class="check-label">Length check (minimum 8 characters)</span>
+                            </li>
+                            <li id="rule-length-strong" class="check-item invalid">
+                                <span class="check-bullet"></span>
+                                <span class="check-label">Secure length (12+ characters recommended)</span>
+                            </li>
+                            <li id="rule-lower" class="check-item invalid">
+                                <span class="check-bullet"></span>
+                                <span class="check-label">Lowercase letter (a-z)</span>
+                            </li>
+                            <li id="rule-upper" class="check-item invalid">
+                                <span class="check-bullet"></span>
+                                <span class="check-label">Uppercase letter (A-Z)</span>
+                            </li>
+                            <li id="rule-number" class="check-item invalid">
+                                <span class="check-bullet"></span>
+                                <span class="check-label">Numeric digit (0-9)</span>
+                            </li>
+                            <li id="rule-special" class="check-item invalid">
+                                <span class="check-bullet"></span>
+                                <span class="check-label">Special symbol (!@#$%^&*)</span>
+                            </li>
+                            <li id="rule-unique" class="check-item invalid">
+                                <span class="check-bullet"></span>
+                                <span class="check-label">Low repetition (unique character ratio)</span>
+                            </li>
+                        </ul>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Right Column Top: Breach and Reused Check (Cryptographic focus) -->
+            <div class="right-column-grid">
+                
+                <!-- Breaches and Reuse -->
+                <section class="dashboard-card security-checks-card">
+                    <div class="card-header">
+                        <span class="card-icon">🛡️</span>
+                        <h2>Cryptographic Leak & Reuse Verifier</h2>
+                    </div>
+                    
+                    <div class="card-body flex-col">
+                        <!-- HaveIBeenPwned API check (k-Anonymity) -->
+                        <div class="security-check-box">
+                            <div class="box-title-row">
+                                <h3>Have I Been Pwned Leak Check</h3>
+                                <span id="leak-status-badge" class="badge-mini status-info">Waiting for input</span>
+                            </div>
+                            <p class="section-description">
+                                Checks over 10 billion compromised passwords securely via <strong>k-Anonymity</strong> SHA-1 queries.
+                            </p>
+                            <div id="leak-result-message" class="alert-box alert-neutral">
+                                Enter a password to run the secure lookup.
+                            </div>
+                            <div class="k-anonymity-viz hidden" id="k-anon-viz">
+                                <div class="hash-step">
+                                    <span class="step-lbl">SHA-1:</span>
+                                    <span id="full-sha1" class="hash-val font-mono">--</span>
+                                </div>
+                                <div class="hash-step-split">
+                                    <div class="step-split-box highlight">
+                                        <span class="split-lbl">Sent (Prefix)</span>
+                                        <span id="sha1-prefix" class="hash-val font-mono">--</span>
+                                    </div>
+                                    <div class="step-split-box">
+                                        <span class="split-lbl">Hidden (Suffix)</span>
+                                        <span id="sha1-suffix" class="hash-val font-mono">--</span>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Database Reuse Block -->
+                        <div class="security-check-box db-section">
+                            <div class="box-title-row">
+                                <h3>Local History Check (Salted SHA-256)</h3>
+                                <span id="db-status-badge" class="badge-mini status-info">0 Stored</span>
+                            </div>
+                            <p class="section-description">
+                                Simulates a enterprise database policy. Save the current password into your hash database to test reuse prevention.
+                            </p>
+                            
+                            <div id="db-result-message" class="alert-box alert-success">
+                                Password is not in reuse history.
+                            </div>
+
+                            <div class="db-actions-row">
+                                <button id="btn-save-db" class="btn btn-secondary" disabled>
+                                    <svg class="btn-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                        <path d="M19 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11l5 5v11a2 2 0 0 1-2 2z"/>
+                                        <polyline points="17 21 17 13 7 13 7 21"/>
+                                        <polyline points="7 3 7 8 15 8"/>
+                                    </svg>
+                                    Save to Policy History
+                                </button>
+                                <button id="btn-clear-db" class="btn btn-danger-text">
+                                    Clear History
+                                </button>
+                            </div>
+
+                            <!-- List of hashes stored -->
+                            <div class="db-hashes-wrapper hidden" id="db-hashes-container">
+                                <h4>Stored Cryptographic Signatures (DB View)</h4>
+                                <div class="table-container">
+                                    <table class="hashes-table">
+                                        <thead>
+                                            <tr>
+                                                <th>Salt (Hex)</th>
+                                                <th>SHA-256 Hash</th>
+                                            </tr>
+                                        </thead>
+                                        <tbody id="db-hashes-body">
+                                            <!-- Dynamically filled -->
+                                        </tbody>
+                                    </table>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- Alternatives Generator -->
+                <section class="dashboard-card generator-card">
+                    <div class="card-header">
+                        <span class="card-icon">⚡</span>
+                        <h2>Strong Alternatives Generator</h2>
+                    </div>
+                    
+                    <div class="card-body">
+                        <!-- Generator mode selection tabs -->
+                        <div class="tab-selectors">
+                            <button id="tab-gen-char" class="tab-btn active">Random Characters</button>
+                            <button id="tab-gen-phrase" class="tab-btn">Memorable Passphrase</button>
+                        </div>
+
+                        <!-- Panel 1: Character Generator options -->
+                        <div id="panel-gen-char" class="generator-panel">
+                            <div class="control-row">
+                                <label for="gen-length">Length: <span id="length-val">16</span></label>
+                                <input type="range" id="gen-length" min="6" max="64" value="16" class="slider">
+                            </div>
+                            <div class="checkbox-grid">
+                                <label class="checkbox-container">
+                                    <input type="checkbox" id="opt-upper" checked>
+                                    <span class="checkmark"></span>
+                                    Uppercase (A-Z)
+                                </label>
+                                <label class="checkbox-container">
+                                    <input type="checkbox" id="opt-lower" checked>
+                                    <span class="checkmark"></span>
+                                    Lowercase (a-z)
+                                </label>
+                                <label class="checkbox-container">
+                                    <input type="checkbox" id="opt-number" checked>
+                                    <span class="checkmark"></span>
+                                    Numbers (0-9)
+                                </label>
+                                <label class="checkbox-container">
+                                    <input type="checkbox" id="opt-special" checked>
+                                    <span class="checkmark"></span>
+                                    Special (!@#$)
+                                </label>
+                            </div>
+                        </div>
+
+                        <!-- Panel 2: Passphrase Generator options -->
+                        <div id="panel-gen-phrase" class="generator-panel hidden">
+                            <div class="control-row">
+                                <label for="gen-words">Word Count: <span id="words-val">4</span></label>
+                                <input type="range" id="gen-words" min="3" max="10" value="4" class="slider">
+                            </div>
+                            <div class="control-row">
+                                <label for="gen-separator">Separator</label>
+                                <select id="gen-separator" class="select-dropdown">
+                                    <option value="-">Hyphen (-)</option>
+                                    <option value=".">Dot (.)</option>
+                                    <option value="_">Underscore (_)</option>
+                                    <option value=" ">Space ( )</option>
+                                    <option value="">None</option>
+                                </select>
+                            </div>
+                            <div class="checkbox-grid">
+                                <label class="checkbox-container">
+                                    <input type="checkbox" id="opt-capitalize" checked>
+                                    <span class="checkmark"></span>
+                                    Capitalize Words
+                                </label>
+                                <label class="checkbox-container">
+                                    <input type="checkbox" id="opt-add-number">
+                                    <span class="checkmark"></span>
+                                    Append Random Number
+                                </label>
+                            </div>
+                        </div>
+
+                        <div class="generator-action-box">
+                            <button id="btn-generate" class="btn btn-primary">
+                                Generate Alternative
+                            </button>
+                        </div>
+
+                        <!-- Generated Output -->
+                        <div class="generator-output-group hidden" id="generator-output-container">
+                            <div class="output-wrapper">
+                                <span id="generated-password-display" class="font-mono">--</span>
+                                <button id="btn-copy-generated" class="btn-copy" aria-label="Copy to clipboard">
+                                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" class="copy-icon">
+                                        <rect x="9" y="9" width="13" height="13" rx="2" ry="2"/>
+                                        <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/>
+                                    </svg>
+                                    <span class="tooltip" id="copy-tooltip">Copy</span>
+                                </button>
+                            </div>
+                            <div class="generated-metrics">
+                                <span id="generated-entropy">Entropy: -- bits</span>
+                                <button id="btn-apply-generated" class="btn-text">Use this password</button>
+                            </div>
+                        </div>
+
+                    </div>
+                </section>
+            </div>
+        </main>
+
+        <!-- Cryptographic Academy (Educational Section) -->
+        <section class="dashboard-card academy-card">
+            <div class="card-header">
+                <span class="card-icon">🧠</span>
+                <h2>Cryptographic Concepts Academy</h2>
+            </div>
+            <div class="card-body">
+                <div class="academy-tabs">
+                    <button class="academy-tab-btn active" data-tab="academy-entropy">Entropy & Password Crack Time</button>
+                    <button class="academy-tab-btn" data-tab="academy-hashing">Hashing, Salts & Rainbow Tables</button>
+                    <button class="academy-tab-btn" data-tab="academy-kanonymity">k-Anonymity Breach Checking</button>
+                </div>
+
+                <div class="academy-content-container">
+                    <!-- Tab 1: Entropy -->
+                    <div id="academy-entropy" class="academy-tab-content">
+                        <div class="academy-grid">
+                            <div class="academy-text">
+                                <h3>What is Password Entropy?</h3>
+                                <p>
+                                    Entropy measures the unpredictability or randomness of a password, calculated in <strong>bits</strong>. Higher entropy means a password is mathematically harder to guess through brute force.
+                                </p>
+                                <p>
+                                    The formula is:
+                                </p>
+                                <div class="math-block">
+                                    \[ E = L \times \log_2(R) \]
+                                </div>
+                                <p>
+                                    Where \( L \) is the password length, and \( R \) is the size of the alphabet/pool of characters used (e.g., Lowercase only = 26, Alphanumeric + Symbols = 94).
+                                </p>
+                                <p>
+                                    Every additional bit of entropy doubles the security of your password!
+                                </p>
+                            </div>
+                            <div class="academy-info-card">
+                                <h4>Entropy Rules of Thumb</h4>
+                                <ul class="academy-list">
+                                    <li><strong>&lt; 28 bits</strong>: Very Weak (Instantly crackable)</li>
+                                    <li><strong>28 to 35 bits</strong>: Weak (Crackable in seconds to minutes)</li>
+                                    <li><strong>36 to 59 bits</strong>: Reasonable (Days to months to crack)</li>
+                                    <li><strong>60 to 79 bits</strong>: Strong (Years to centuries to crack)</li>
+                                    <li><strong>80+ bits</strong>: Excellent (Mathematically unfeasible to crack)</li>
+                                </ul>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Tab 2: Hashing & Salts -->
+                    <div id="academy-hashing" class="academy-tab-content hidden">
+                        <div class="academy-grid">
+                            <div class="academy-text">
+                                <h3>Secure Storage: Hashing & Salts</h3>
+                                <p>
+                                    Secure systems <strong>never store passwords in plain text</strong>. Instead, they apply a one-way mathematical function called a cryptographic hash (like SHA-256 or bcrypt) that turns the password into a fixed-length string of characters.
+                                </p>
+                                <p>
+                                    <strong>Why Salting is Vital:</strong> If two users have the same password, they would have the same hash. Attackers exploit this by pre-computing millions of common password hashes in dictionaries called <strong>Rainbow Tables</strong>.
+                                </p>
+                                <p>
+                                    To block this, systems generate a unique, cryptographically random value called a <strong>Salt</strong> for every user, concatenate it with the password, and then hash it:
+                                </p>
+                                <div class="math-block font-mono">
+                                    Stored Hash = SHA256(Password + Salt)
+                                </div>
+                                <p>
+                                    Even if two users use "password123", their stored signatures will be entirely different because their salts are unique.
+                                </p>
+                            </div>
+                            <div class="academy-info-card">
+                                <h4>How the Local Check Works</h4>
+                                <p>
+                                    When you press "Save to Policy History" above, we:
+                                </p>
+                                <ol class="academy-list">
+                                    <li>Generate a random 16-character salt.</li>
+                                    <li>Hash the input password combined with the salt using SHA-256.</li>
+                                    <li>Store the salt and the resulting hash in the table.</li>
+                                    <li>When checking, we rehash the input password with each salt to verify matches.</li>
+                                </ol>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Tab 3: k-Anonymity -->
+                    <div id="academy-kanonymity" class="academy-tab-content hidden">
+                        <div class="academy-grid">
+                            <div class="academy-text">
+                                <h3>k-Anonymity: Privacy-Preserving Lookups</h3>
+                                <p>
+                                    How can you check if your password has been leaked in a public data breach without exposing your password to the checking service?
+                                </p>
+                                <p>
+                                    The HaveIBeenPwned API resolves this using <strong>k-Anonymity</strong>:
+                                </p>
+                                <ol class="academy-list">
+                                    <li>We hash your password using SHA-1 locally: e.g. "password" -> <code>5baa61e4c9b93f3f0682250b6cf8331b7ee68fd8</code>.</li>
+                                    <li>We extract the <strong>first 5 characters</strong> (the prefix): <code>5baa6</code>.</li>
+                                    <li>We send only this 5-character prefix to the API.</li>
+                                    <li>The API returns all leaked password SHA-1 hashes that start with <code>5baa6</code> (typically several hundred).</li>
+                                    <li>Locally, in your browser, we check the list of returned suffixes against your password's suffix (<code>1e4c9b93f3...</code>).</li>
+                                </ol>
+                                <p>
+                                    Because the API only ever sees the first 5 characters of your hash, it is impossible for anyone snooping on the network or the API host itself to know your actual password.
+                                </p>
+                            </div>
+                            <div class="academy-info-card">
+                                <h4>Security Visualization</h4>
+                                <p>
+                                    Watch the "Leak Check" panel when you type a password. It displays:
+                                </p>
+                                <ul>
+                                    <li>The full SHA-1 hash computed in your browser.</li>
+                                    <li>The portion colored in <span style="color:#38bdf8; font-weight:bold;">blue</span> representing the sent prefix.</li>
+                                    <li>The portion representing the suffix which remains private to your device.</li>
+                                </ul>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+        
+        <!-- Footer -->
+        <footer class="app-footer">
+            <p>ShieldCrypt runs completely in-browser. All hashing operations occur client-side using the Web Crypto API.</p>
+        </footer>
+    </div>
+
+    <!-- Application Script -->
+    <script src="app.js"></script>
+</body>
+</html>
